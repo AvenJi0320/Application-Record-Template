@@ -1,0 +1,54 @@
+% !TeX root = main.tex
+% TAB 3：Memorandum of Argument。由 main.tex 导入，不单独编译。
+% 这里只有结构，论证由你自己写。需要更多段落时复制 \legalpara{...}。
+% \memorandumref{...} 写该段的出处；\recordpp{A} 自动输出 Exhibit A 的卷宗页码。
+% 引用宣誓书或证据的某一页：Record p.~\recordpage{N}，N 是该页在签字版 PDF 里的页序，自动换算成卷宗页码。
+% 给法条或判例加链接：\href{网址}{显示的文字}
+\clearpage\phantomsection\label{tab:memorandum}
+\pdfbookmark[0]{TAB 3 - Memorandum of Argument}{tab-memorandum}
+\courtcaption
+\documenttitle{APPLICANT'S MEMORANDUM OF ARGUMENT}
+\setcounter{legalparagraph}{0}
+\newcommand{\memorandumref}[1]{%
+  \par\nopagebreak[4]\begin{spacing}{1.5}\noindent\textit{#1}\par\end{spacing}%
+}
+\ifAIused\legalpara{Artificial intelligence was used to draft this Memorandum of Argument.}\fi
+
+\parttitle{PART I -- STATEMENT OF FACTS}
+\legalpara{填写你的背景和申请经过}
+\memorandumref{Affidavit, para. 填写段落号; \recordpp{A}.}
+\legalpara{填写你的案件关键事实}
+\memorandumref{Affidavit, para. 填写段落号; \recordpp{B}.}
+
+\parttitle{PART II -- POINTS IN ISSUE}
+\legalpara{填写你的争议焦点}
+
+\parttitle{PART III -- SUBMISSIONS}
+\parttitle{A. 填写论点一的标题}
+\legalpara{填写适用的法律标准}
+\memorandumref{填写法条1; 填写判例1.}
+\legalpara{填写该标准如何适用于你的事实}
+\memorandumref{Affidavit, para. 填写段落号; \recordpp{C}.}
+
+\parttitle{B. 填写论点二的标题}
+\legalpara{填写你的论点二}
+\memorandumref{填写法条2; 填写判例2.}
+
+\parttitle{PART IV -- ORDER SOUGHT}
+\legalpara{填写你请求法院作出的命令}
+
+\Needspace{12\baselineskip}
+\par\RecordDate
+\par\vspace{10pt}\ApplicantName\par
+\contactblock[Applicant, self-represented]
+
+\clearpage
+\parttitle{PART V -- LIST OF AUTHORITIES}
+\begin{spacing}{1.5}
+\textbf{Legislation}
+\par 填写法条1
+\par 填写法条2
+\par\textbf{Cases}
+\par 填写判例1
+\par 填写判例2
+\end{spacing}

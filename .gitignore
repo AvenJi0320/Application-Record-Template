@@ -1,0 +1,14 @@
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+.DS_Store
+
+# 个人材料不进版本管理
+/我的材料/*
+!/我的材料/把材料放进这个文件夹.txt
+/overleaf.zip

@@ -1,0 +1,53 @@
+% !TeX program = xelatex
+% 宣誓书及证据。单独编译本文件，拿生成的 affidavit.pdf 去宣誓签字。
+% 签好的完整 PDF 放到 record-evidence/，见 case-info.tex 第 5、6 部分。
+% 宣誓书具有法律效力：只保留属实且有证据支持的段落，不符合你情况的整段删除。
+\documentclass[12pt,letterpaper]{article}
+\input{template-setup.tex}
+\hypersetup{pdftitle={Affidavit of \ApplicantName},pdfauthor={\ApplicantName}}
+\doublespacing
+
+\begin{document}
+\phantomsection\pdfbookmark[0]{Affidavit}{affidavit}
+\courtcaption
+\documenttitle{AFFIDAVIT OF \ApplicantCaption}
+I, \ApplicantName, of the City of \ApplicantCity, \ApplicantRegion, \ApplicantCountry,
+MAKE OATH AND SAY AS FOLLOWS:
+
+\ifAIused\legalpara{Artificial intelligence was used to draft this affidavit from information supplied by me.}\fi
+\legalpara{I am the Applicant in this proceeding and have personal knowledge of the facts stated in this affidavit.}
+
+% 一段只写一件事，按时间顺序写。需要更多段落或小标题时直接复制。
+\parttitle{填写小标题一，如申请经过}
+\legalpara{On \SubmissionDate, I submitted application number \ApplicationNumber. A copy of 填写证据名称 is attached as \exhibitref{A}.}
+\legalpara{填写你的事实一}
+
+\parttitle{填写小标题二，如往来沟通}
+\legalpara{填写你的事实二. A copy of 填写证据名称 is attached as \exhibitref{B}.}
+
+\parttitle{填写小标题三，如目前状态和影响}
+\legalpara{填写你的事实三. A copy of 填写证据名称 is attached as \exhibitref{C}.}
+
+\Needspace{0.6\textheight}
+\legalpara{I make this affidavit in support of my application for leave and for judicial review.}
+\phantomsection\pdfbookmark[0]{Jurat and signatures}{jurat}
+\jurat
+
+\clearpage
+\phantomsection\pdfbookmark[0]{Applicant contact information}{contact}
+\contactblock
+
+% ==================== 证据 ====================
+% PDF 用 \evidencepdf，PNG/JPG 用 \evidenceimage。
+% 格式：{文件}{内部标签，不能重复}{书签标题}
+\exhibitcertificate{A}
+\evidencepdf{\FileExhibitA}{ev-a}{Exhibit A document}
+% 同一个 Exhibit 放多份文件：复制上一行，改文件名、标签和书签标题，例如
+% \evidencepdf{affidavit-evidence/你的文件.pdf}{ev-a2}{Second document}
+
+\exhibitcertificate{B}
+\evidencepdf{\FileExhibitB}{ev-b}{Exhibit B document}
+
+\exhibitcertificate{C}
+\evidenceimage{\FileExhibitC}{ev-c}{Exhibit C document}
+\end{document}

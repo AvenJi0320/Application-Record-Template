@@ -1,0 +1,64 @@
+% ================================================================
+%  先填这个文件。三份文书共用这里的信息，只需填写一次。
+%  把花括号里的“填写你的……”整段换成你的英文内容。
+%  PDF 里仍显示为红色中文的地方，就是还没填的地方。
+%  内容里如有 & # % _ $ ，请写成 \& \# \% \_ \$（邮箱除外，照常写）。
+% ================================================================
+
+% ---------- 1. 个人信息 ----------
+\newcommand{\ApplicantName}{填写你的英文姓名}
+\newcommand{\ApplicantCity}{填写你的居住城市}
+\newcommand{\ApplicantRegion}{填写你的省份}
+\newcommand{\ApplicantCountry}{填写你的居住国家}
+\newcommand{\ApplicantAddress}{填写你的完整居住地址}
+\newcommand{\ServiceAddress}{填写你的加拿大送达地址}
+\newcommand{\ApplicantPhone}{填写你的电话}
+\newcommand{\ApplicantEmail}{填写你的邮箱}
+
+% ---------- 2. 案件信息 ----------
+\newcommand{\CourtFileNo}{填写你的法院案号}
+\newcommand{\CaseType}{填写你的案件类型}
+% 被告名称须与已递交的 IR-1 完全一致。
+\newcommand{\RespondentCaption}{填写被告名称}
+\newcommand{\RespondentCounsel}{填写对方律师姓名}
+\newcommand{\RespondentEmail}{填写对方律师的送达邮箱}
+\newcommand{\ApplicationNumber}{填写你的申请号}
+\newcommand{\SubmissionDate}{填写你的申请递交日期}
+
+% ---------- 3. 文书日期与语言 ----------
+\newcommand{\AffidavitDate}{填写你的宣誓日期}
+\newcommand{\RecordDate}{填写你的卷宗日期}
+\newcommand{\HearingLanguage}{填写庭审语言}
+
+% ---------- 4. 开关：true = 启用，false = 关闭 ----------
+% AI 声明。文书内容有 AI 参与起草时保持 true。
+\AIusedtrue
+% 卷宗末尾附送达证明。送达对方之前改成 false，签好送达证明后改回 true。
+\includeservicetrue
+
+% ---------- 5. 证据文件 ----------
+% 替换方法任选其一：
+%   (a) 用你的文件覆盖同名的“blankN.pdf”，这里不用改；
+%   (b) 把你的文件放进同一文件夹，再把下面的文件名改成你的文件名。
+\newcommand{\FileExhibitA}{affidavit-evidence/blank1.pdf}        % Exhibit A
+\newcommand{\FileExhibitB}{affidavit-evidence/blank2.pdf}        % Exhibit B
+\newcommand{\FileExhibitC}{affidavit-evidence/blank-image1.png}    % Exhibit C（截图示例）
+\newcommand{\FileServiceEmail}{affidavit-evidence/blank3.pdf}    % 送达邮件及回执
+\newcommand{\FileIROne}{record-evidence/blank4.pdf}              % TAB 1：法院盖章的 IR-1
+\newcommand{\FileSignedAffidavit}{record-evidence/blank5.pdf}    % TAB 2：签好的宣誓书（含全部证据）
+\newcommand{\FileSignedService}{record-evidence/blank6.pdf}      % 签好的送达证明
+
+% ---------- 6. Exhibit 列表 ----------
+% 格式：\exhibititem{字母}{标题}{该 Exhibit 首页在“签好的宣誓书 PDF”里是第几页}
+% 换上真实的签字版后，务必更新最后一个数字；目录页码和书签据此自动生成。
+% 增减 Exhibit 时增删对应行，并同步修改 affidavit.tex 末尾的证据部分。
+\exhibititem{A}{填写证据A的标题}{2}
+\exhibititem{B}{填写证据B的标题}{3}
+\exhibititem{C}{填写证据C的标题}{4}
+
+% ---------- 7. 签字版细分书签 ----------
+% 格式：\signedbookmark{签字版 PDF 的第几页}{层级}{书签标题}
+% 层级：1 = 宣誓书小标题（与 Exhibit 同级）；2 = Exhibit 里的每份证据；3 = 证据里需要直接跳转的页。
+% 按页序从前往后写，同一页的多行按书写顺序排列。只能定位到整页。
+\signedbookmark{1}{1}{填写宣誓书小标题}
+\signedbookmark{2}{2}{填写证据A中文件的标题}

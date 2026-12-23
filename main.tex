@@ -1,0 +1,93 @@
+% !TeX program = xelatex
+% 整卷 Applicant's Record。用 XeLaTeX 编译两次（latexmk 会自动处理）。
+% 适用：联邦法院移民类 leave 阶段，自行代表的申请人。
+% 个人信息在 case-info.tex，法律论证在 memorandum.tex，本文件一般不用改。
+\documentclass[12pt,letterpaper]{article}
+\input{template-setup.tex}
+\hypersetup{pdftitle={Applicant's Record - \ApplicantName},pdfauthor={\ApplicantName}}
+\doublespacing
+% 从封面起连续编页，页码在右下角，导入的 PDF 也一并编号。
+\AddToShipoutPictureFG{%
+  \AtPageLowerLeft{%
+    \put(\LenToUnit{\dimexpr\paperwidth-10mm\relax},\LenToUnit{12.5mm}){%
+      \makebox[0pt][r]{\normalfont\color{black}\fontsize{12}{14}\selectfont\thepage}%
+    }%
+  }%
+}
+
+\begin{document}
+% ==================== 封面 ====================
+\phantomsection\pdfbookmark[0]{Cover}{cover}
+\courtcaption
+\vspace{16pt}
+\documenttitle{APPLICANT'S RECORD}
+\ifAIused
+\begin{spacing}{1.15}
+Artificial intelligence was used to draft portions of this record, including
+the affidavit, memorandum of argument and statement of language.
+\end{spacing}
+\fi
+\begin{center}
+  Application for Leave and for Judicial Review\\
+  \CaseType
+\end{center}
+Date: \RecordDate
+\vfill
+\contactblock
+
+% ==================== 目录（页码自动生成）====================
+\clearpage\phantomsection\pdfbookmark[0]{Table of Contents}{contents}
+\documenttitle{TABLE OF CONTENTS}
+\begin{spacing}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.78\linewidth}>{\raggedleft\arraybackslash}p{0.16\linewidth}@{}}
+\textbf{Document} & \textbf{Pages}\\[4pt]\hline
+\textbf{\hyperref[tab:application]{TAB 1 - Application for Leave and for Judicial Review}} & \pagerange{tab:application}{tab:affidavit}\\[8pt]
+\textbf{\hyperref[tab:affidavit]{TAB 2 - Affidavit of \ApplicantName, sworn on \AffidavitDate}} & \pagerange{tab:affidavit}{tab:memorandum}\\[4pt]
+\ExhibitRows
+\textbf{\hyperref[tab:memorandum]{TAB 3 - Memorandum of Argument}} & \pagerange{tab:memorandum}{tab:language}\\[8pt]
+\textbf{\hyperref[tab:language]{TAB 4 - Statement of Language}} & \pagerangeto{tab:language}{tab:language-end}\\
+\end{longtable}
+\end{spacing}
+
+% ==================== TAB 1：法院盖章的 IR-1 ====================
+\importpdf{\FileIROne}{\onfirstpage{%
+  \phantomsection\label{tab:application}%
+  \pdfbookmark[0]{TAB 1 - Application for Leave and for Judicial Review}{tab-application}}}
+
+% ==================== TAB 2：签好的宣誓书（含全部证据）====================
+\importpdf{\FileSignedAffidavit}{%
+  \onfirstpage{%
+    \phantomsection\label{tab:affidavit}%
+    \pdfbookmark[0]{TAB 2 - Affidavit of \ApplicantName, sworn on \AffidavitDate}{tab-affidavit}}%
+  \forlistloop{\exhibitanchor}{\ExhibitLetters}%
+  \SignedBookmarks}
+
+% ==================== TAB 3：MEMORANDUM ====================
+\input{memorandum.tex}
+
+% ==================== TAB 4：语言声明 ====================
+\clearpage\phantomsection\label{tab:language}
+\pdfbookmark[0]{TAB 4 - Statement of Language}{tab-language}
+\courtcaption
+\documenttitle{STATEMENT OF LANGUAGE}
+\setcounter{legalparagraph}{0}
+\ifAIused\legalpara{Artificial intelligence was used to draft this Statement of Language.}\fi
+\legalpara{Pursuant to 填写法条, the Applicant states that, if leave is granted, the hearing of the application for judicial review will be in \HearingLanguage, and the materials for the hearing will be in \HearingLanguage.}
+\vspace{6pt}
+\begin{spacing}{1.15}
+\RecordDate\par
+\vspace{10pt}
+\ApplicantName\par
+Applicant, self-represented\\
+Address for service: \ServiceAddress\\
+Telephone: \ApplicantPhone\\
+Email for service: \emaillink{\ApplicantEmail}
+\end{spacing}
+\phantomsection\label{tab:language-end}
+
+% ==================== 送达证明（在四个 TAB 之后）====================
+\ifincludeservice
+\importpdf{\FileSignedService}{\onfirstpage{%
+  \phantomsection\pdfbookmark[0]{Affidavit of Service}{affidavit-of-service}}}
+\fi
+\end{document}

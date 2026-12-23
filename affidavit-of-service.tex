@@ -1,0 +1,32 @@
+% !TeX program = xelatex
+% 送达证明。把卷宗发给对方律师之后再填写、编译和宣誓。
+% 签好的 PDF 放到 record-evidence/，见 case-info.tex 第 5 部分。
+\documentclass[12pt,letterpaper]{article}
+\input{template-setup.tex}
+\hypersetup{pdftitle={Affidavit of Service - \CourtFileNo},pdfauthor={\ApplicantName}}
+\begin{document}
+\phantomsection\pdfbookmark[0]{Affidavit of Service}{service}
+\courtcaption
+\documenttitle{AFFIDAVIT OF SERVICE}
+I, \ApplicantName, of the City of \ApplicantCity, \ApplicantRegion, \ApplicantCountry, swear that:
+
+\ifAIused\legalpara{Artificial intelligence was used to draft the text of this affidavit.}\fi
+\legalpara{On 填写你的送达日期, at 填写你的送达时间和时区, I sent the Applicant's Record from \emaillink{\ApplicantEmail} to \emaillink{\RespondentEmail} in an email addressed to \RespondentCounsel, counsel for the Respondent. I attached the file 填写你的附件文件名. The subject was ``填写你的邮件主题''.}
+% 下一行让最后一段与签字栏同页。没有收到回执就删除本段，并把 \Needspace 移到上一段之前。
+\Needspace{0.55\textheight}
+\legalpara{On 填写回执日期, at 填写回执时间和时区, I received a reply from 填写回执发件邮箱 confirming receipt of my document.}
+
+\medskip
+\jurat
+
+\bigskip
+\begin{spacing}{1.1}
+\raggedright
+\ApplicantName, Applicant, self-represented\\
+Address for service: \ServiceAddress\\
+Telephone: \ApplicantPhone\\
+Email: \emaillink{\ApplicantEmail}\par
+\end{spacing}
+
+\evidencepdf{\FileServiceEmail}{service-email}{Service email and reply}
+\end{document}

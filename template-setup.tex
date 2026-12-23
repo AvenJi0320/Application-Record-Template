@@ -1,0 +1,211 @@
+% 公共格式与命令，一般不需要修改。
+\usepackage{iftex}
+\ifPDFTeX
+  \errmessage{Please compile with XeLaTeX, not pdfLaTeX}
+  \expandafter\stop
+\fi
+\usepackage{fontspec}
+% TeX 点与 PDF 点略有差异，此比例使正文为 12 PDF points。
+\defaultfontfeatures{Scale=1.00375}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{Arial}{\setmainfont{Arial}}{%
+    \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+    \PackageWarningNoLine{Template}{Times New Roman/Arial not found; install one of them before filing}
+  }%
+}
+% 中文只用于占位提示，统一显示为红色；字体由 TeX 发行版自带。
+\usepackage[scheme=plain,fontset=none]{ctex}
+\setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf,ItalicFont=FandolHei-Regular.otf,BoldItalicFont=FandolHei-Bold.otf,Color=C00000]
+\setCJKsansfont{FandolHei-Regular.otf}[Color=C00000]
+\setCJKmonofont{FandolHei-Regular.otf}[Color=C00000]
+\usepackage[left=3.5cm,right=3.5cm,top=2.8cm,bottom=2.8cm]{geometry}
+\usepackage{etoolbox,setspace,needspace,xcolor,graphicx,array,tabularx,longtable,pdfpages,eso-pic,refcount}
+\usepackage[hidelinks,bookmarksopen=true,bookmarksnumbered=false]{hyperref}
+
+\newif\ifAIused
+\newif\ifincludeservice
+
+% Exhibit 登记：标题、起始页，以及用于推算结束页的下一部分标签。
+\newcommand{\ExhibitLetters}{}
+\newcommand{\PreviousExhibit}{}
+\newcommand{\exhibititem}[3]{%
+  \listgadd{\ExhibitLetters}{#1}%
+  \csgdef{exhibit-title-#1}{#2}%
+  \csgdef{exhibit-start-#1}{#3}%
+  \csgdef{exhibit-next-#1}{tab:memorandum}%
+  \ifdefempty{\PreviousExhibit}{}{\csgdef{exhibit-next-\PreviousExhibit}{record-exhibit-#1}}%
+  \gdef\PreviousExhibit{#1}%
+}
+\newcommand{\exhibittitle}[1]{\ifcsdef{exhibit-title-#1}{\csuse{exhibit-title-#1}}{核对Exhibit列表}}
+
+% 签字版细分书签：{签字版页序}{层级}{标题}，由 main.tex 导入签字版时补加。
+\newcounter{signedbookmark}
+\newcommand{\SignedBookmarks}{}
+\newcommand{\signedbookmark}[3]{%
+  \stepcounter{signedbookmark}%
+  \xappto{\SignedBookmarks}{\noexpand\signedbookmarkat{\arabic{signedbookmark}}{#1}{#2}}%
+  \gappto{\SignedBookmarks}{{#3}}%
+}
+\newcommand{\signedbookmarkat}[4]{%
+  \ifnum\value{importedpage}=#2\relax\pdfbookmark[#3]{#4}{signed-bookmark-#1}\fi
+}
+
+\input{case-info.tex}
+
+\newcommand{\ApplicantCaption}{\MakeUppercase{\ApplicantName}}
+\newcommand{\plainemail}[1]{\expandafter\detokenize\expandafter{#1}}
+\newcommand{\emaillink}[1]{\href{mailto:\plainemail{#1}}{\plainemail{#1}}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\pagestyle{empty}
+
+\newcounter{legalparagraph}
+\newcommand{\legalpara}[1]{%
+  \par\refstepcounter{legalparagraph}%
+  \noindent\hangindent=0.45in\hangafter=1
+  \makebox[0.45in][l]{\thelegalparagraph.}#1\par
+}
+\newcommand{\parttitle}[1]{\par\needspace{4\baselineskip}\begin{center}\textbf{#1}\end{center}}
+\newcommand{\documenttitle}[1]{\begin{center}\textbf{#1}\end{center}}
+\newcommand{\courtcaption}{%
+  \begin{spacing}{1.15}
+  \begin{flushright}Court File No.: \CourtFileNo\end{flushright}
+  \begin{center}
+    \textbf{FEDERAL COURT}\\[10pt]
+    BETWEEN:\\[8pt]
+    \textbf{\ApplicantCaption}\\
+    \hfill Applicant\\[8pt]
+    and\\[8pt]
+    \textbf{\RespondentCaption}\\
+    \hfill Respondent
+  \end{center}
+  \end{spacing}
+}
+\newcommand{\contactblock}[1][\ApplicantName, Applicant, self-represented]{%
+  \begin{spacing}{1.15}
+  \raggedright
+  #1\\
+  \ApplicantAddress\\
+  Address for service: \ServiceAddress\\
+  Telephone: \ApplicantPhone\\
+  Email: \emaillink{\ApplicantEmail}\par
+  \end{spacing}
+}
+
+% 逐页导入 PDF。importedpage 为该文件内的页序号，供书签和标签使用。
+\newcounter{importedpage}
+\newcommand{\importpdf}[3][]{%
+  \clearpage\setcounter{importedpage}{0}%
+  \IfFileExists{#2}{%
+    \includepdf[pages=-,fitpaper=false,#1,pagecommand={\thispagestyle{empty}\stepcounter{importedpage}#3}]{#2}%
+  }{%
+    \stepcounter{importedpage}#3\missingfile{#2}%
+  }%
+}
+\newcommand{\missingfile}[1]{%
+  \PackageWarning{Template}{File not found: #1}%
+  \vspace*{0.35\textheight}\begin{center}找不到文件：\texttt{\detokenize\expandafter{#1}}\\[6pt]
+  请检查文件夹和 case-info.tex 第 5 部分的文件名\end{center}\clearpage
+}
+\newcommand{\onfirstpage}[1]{\ifnum\value{importedpage}=1\relax#1\fi}
+
+% ---------- 宣誓书证据 ----------
+\newcommand{\exhibitref}[1]{\hyperref[affidavit-exhibit-#1]{Exhibit ``#1''}}
+% {文件}{标签}{书签标题}；证据略缩小，为卷宗右下角页码留出空间。
+\newcommand{\evidencepdf}[3]{%
+  \importpdf[scale=0.96]{#1}{\onfirstpage{\phantomsection\label{#2}\pdfbookmark[1]{#3}{#2-bookmark}}}%
+}
+% PNG / JPG 截图用这个命令。
+\newcommand{\evidenceimage}[3]{%
+  \clearpage\phantomsection\label{#2}\pdfbookmark[1]{#3}{#2-bookmark}%
+  \IfFileExists{#1}{%
+    \begin{center}\includegraphics[width=\textwidth,height=0.95\textheight,keepaspectratio]{#1}\end{center}\clearpage
+  }{\missingfile{#1}}%
+}
+\newlength{\CertificateWidth}
+\newcommand{\exhibitcertificate}[1]{%
+  \clearpage\phantomsection\label{affidavit-exhibit-#1}%
+  \pdfbookmark[0]{Exhibit #1 - \exhibittitle{#1}}{exhibit-#1}%
+  \settowidth{\CertificateWidth}{A Commissioner for Oaths in and for the}%
+  \begin{spacing}{1.5}
+  \vspace*{0.16\textheight}
+  \begin{center}
+  This is Exhibit ``#1'' referred to in the Affidavit of\\
+  \textbf{\ApplicantCaption}\\
+  \exhibittitle{#1}\\[18pt]
+  \makebox[0.94\linewidth]{\dotfill}\\[12pt]
+  \makebox[\CertificateWidth][s]{Sworn before me this \hrulefill\ day}\\[8pt]
+  \makebox[\CertificateWidth][s]{of \hrulefill\ A.D., 20\rule{0.06\linewidth}{0.4pt}}\\[42pt]
+  \makebox[0.94\linewidth]{\dotfill}\\
+  \makebox[\CertificateWidth][l]{A Commissioner for Oaths in and for the}\\
+  \makebox[\CertificateWidth][s]{Province of \hrulefill}
+  \end{center}
+  \end{spacing}
+  \clearpage
+}
+% 签字栏的地点、日期和签名留空，由监誓人在宣誓时填写。
+\newcommand{\juratblank}{\rule{0.90\linewidth}{0.4pt}}
+\newcommand{\jurat}{%
+  \begin{spacing}{1.15}
+  \begingroup
+  \setlength{\tabcolsep}{0pt}
+  \renewcommand{\arraystretch}{1.15}
+  \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.49\linewidth}@{\hspace{0.02\linewidth}}>{\centering\arraybackslash}p{0.04\linewidth}@{\hspace{0.04\linewidth}}>{\raggedright\arraybackslash}X@{}}
+    SWORN BEFORE ME & ) & \\
+    VIA VIDEOCONFERENCE & ) & \\
+    Deponent at the City of \ApplicantCity, & ) & \\
+    \ApplicantRegion, \ApplicantCountry & ) & \\
+    Commissioner at the City of & ) & \\
+    \juratblank & ) & \\
+    in the Province/Territory of & ) & \\
+    \juratblank, & ) & \\
+    On the \rule{0.10\linewidth}{0.4pt} of \rule{0.28\linewidth}{0.4pt}
+    in \rule{0.18\linewidth}{0.4pt}. & ) & \\[18pt]
+    \rule{\linewidth}{0.4pt} & ) & \rule{\linewidth}{0.4pt} \\
+    Commissioner for Taking Affidavits & & \ApplicantCaption \\
+    (or other authorized person) & & \\
+  \end{tabularx}
+  \endgroup
+  \end{spacing}
+}
+
+% ---------- 卷宗目录与页码 ----------
+% \pagespan{起始标签}{结束页码}：输出可点击的页码范围。
+\newcommand{\pagespan}[2]{%
+  \ifnum\getpagerefnumber{#1}>0
+    \hyperref[#1]{\getpagerefnumber{#1}%
+      \ifnum\numexpr#2\relax>\getpagerefnumber{#1}
+        --\the\numexpr#2\relax\fi}%
+  \else 核对页码\fi
+}
+% {起始标签}{下一部分标签}：结束页 = 下一部分起始页 - 1。
+\newcommand{\pagerange}[2]{\pagespan{#1}{\getpagerefnumber{#2}-1}}
+% {起始标签}{结束标签}：结束标签放在该部分最后一页。
+\newcommand{\pagerangeto}[2]{\pagespan{#1}{\getpagerefnumber{#2}}}
+% 签字版宣誓书第 N 页在卷宗中的页码，供 memorandum 引用。
+\newcommand{\recordpage}[1]{%
+  \ifnum\getpagerefnumber{tab:affidavit}>0
+    \the\numexpr\getpagerefnumber{tab:affidavit}+#1-1\relax
+  \else 核对页码\fi
+}
+\newcommand{\exhibitpages}[1]{\pagerange{record-exhibit-#1}{\csuse{exhibit-next-#1}}}
+% memorandum 中引用整个 Exhibit 的卷宗页码，自动更新。
+\newcommand{\recordpp}[1]{Exhibit #1, Record
+  \ifnum\numexpr\getpagerefnumber{\csuse{exhibit-next-#1}}-1\relax>\getpagerefnumber{record-exhibit-#1} pp.\else p.\fi
+  ~\exhibitpages{#1}}
+\newcommand{\exhibitrow}[1]{%
+  \hspace*{1em}\hyperref[record-exhibit-#1]{Exhibit #1 - \exhibittitle{#1}} & \exhibitpages{#1}\\[4pt]}
+\newcommand{\ExhibitRows}{}
+\newcommand{\addexhibitrow}[1]{\gappto{\ExhibitRows}{\exhibitrow{#1}}}
+\forlistloop{\addexhibitrow}{\ExhibitLetters}
+\newcommand{\exhibitanchor}[1]{%
+  \ifnum\value{importedpage}=\csuse{exhibit-start-#1}\relax
+    \phantomsection\label{record-exhibit-#1}%
+    \pdfbookmark[1]{Exhibit #1 - \exhibittitle{#1}}{signed-exhibit-#1}%
+  \fi
+}
